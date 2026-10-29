@@ -3,8 +3,6 @@
 package require Thread
 package require unix_sockets
 
-# NOTE: the exit code might be useless because i think vim jobs are auto killed
-
 # --- Configuration & CLI
 if {$argc != 2} {
     puts "Usage: $argv0 <pid> <tags-file>"
