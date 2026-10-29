@@ -4,6 +4,8 @@ if !exists('g:script_py_started')
 
 	let s:completion_channel = v:null
 
+    let s:first_channel_fault = true
+
     let tags_file = '/home/anon/stow/vim/.vim/pack/hitags/start/hitags/cache/vim.tags'
     let log_file  = expand('<sfile>:p:h:h') . '/debug/server.log'
     let srv_exe   = expand('<sfile>:p:h:h') . '/bin/swp-completion-server.tcl'
@@ -27,8 +29,13 @@ function! s:open_channel()
         let sockpath = 'unix:/tmp/completion-server-' . getpid() . '.sock'
         let s:completion_channel = ch_open(sockpath, {"mode": "nl"})
         if ch_status(s:completion_channel) !=# 'open'
-            echoerr "Failed to open completion server socket."
-			return 1
+            if s:first_channel_fault
+                throw "Failed to open completion server socket."
+                let s:first_channel_fault = false
+            else
+                echoerr "Failed to open completion server socket."
+                return 1
+            endif
         endif
     endif
 	return 0
