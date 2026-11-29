@@ -1,11 +1,18 @@
+.PHONY: bundle install clean
+
+PACK     := swp-complete
+OBJECT.d := object
+PACK.d   := ${OBJECT.d}/.vim/pack/${PACK}/start/${PACK}
+BUNDLE   := ${PACK}.tar
+
 bundle: clean
-	-mkdir -p object/.vim/
-	cp -r autoload/ object/.vim/
-	tar -C object/ -c .vim/ -f complete.tar
+	mkdir -p ${PACK.d}/debug
+	cp -r autoload bin ${PACK.d}/
+	tar -C ${OBJECT.d} -c .vim/ -f ${BUNDLE}
 
 install: bundle
-	tar -x -f complete.tar --dereference -C ~/
+	tar -x -f ${BUNDLE} --dereference -C ~/
 
 clean:
-	-rm -frfr object/
-	-rm -frfr complete.tar
+	-rm -rf ${OBJECT.d}/
+	-rm -f ${BUNDLE}
