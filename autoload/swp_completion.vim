@@ -58,17 +58,19 @@ function! swp_completion#config(filter)
 endfunction
 
 function! swp_completion#poll()
-    if s:open_channel() | return | endif
+    if s:open_channel() | return [1, []] | endif
 
 	call ch_sendraw(s:completion_channel, "= \n")
 	let response = ch_readraw(s:completion_channel)
 
-	if response =~ '^> ' " Push
+	if response =~ '^>' " Push
 		let words = split(strpart(response, 2), ' ')
         return [0, words]
 	elseif response =~ '^-' " Pass
         return [1, []]
 	endif
+
+    return [1, []]
 endfunction
 
 function! swp_completion#status()
@@ -87,7 +89,7 @@ function! swp_completion#status()
         call ch_sendraw(s:completion_channel, "* \n")
         let response = ch_readraw(s:completion_channel, {'timeout': 500})
 
-        if response =~ '^> '
+        if response =~ '^>'
             echo "Vim-complete SWP daemon is running and reachable"
             return 1
         endif

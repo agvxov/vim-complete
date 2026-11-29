@@ -2,6 +2,7 @@ function! asyncomplete#sources#vim_complete_swp#get_source_options(opts)
     return extend({
         \ 'events': ['BufWinEnter'],
         \ 'on_event': function('s:on_event'),
+        \ 'triggers': {'*': ['.', '->', '::']},
         \}, a:opts)
 endfunction
 
@@ -24,15 +25,17 @@ function! asyncomplete#sources#vim_complete_swp#completor(opt, ctx) abort
 
     let l:typed    = a:ctx['typed']
     let l:col      = a:ctx['col']
-    let l:kw       = matchstr(l:typed, '\w\+$')
+    let l:expr     = matchstr(l:typed, '\%([A-Za-z_]\w*\%(\.\|->\|::\)\)*\w*$')
+    let l:kw       = matchstr(l:expr, '\w*$')
     let l:kwlen    = len(l:kw)
     let l:startcol = l:col - l:kwlen
 
-    " XXX
-    " As of now, only the keyword under the cursor is passed to the completion server,
-    "  because the implementation cant handle more anyways.
-    " When scoping is introduced {foo.bar}, this line will have to change.
-    call swp_completion#config(l:kw)
+    if empty(l:expr)
+        call asyncomplete#complete(a:opt['name'], a:ctx, l:startcol, [], 0)
+        return
+    endif
+
+    call swp_completion#config(l:expr)
 
     let [l:status, l:words] = swp_completion#poll()
 
