@@ -1,10 +1,12 @@
 " --- Init:
-if !exists('g:script_py_started')
-    let g:script_py_started = 1
+if !exists('g:vim_complete_swp_started')
+    let g:vim_complete_swp_started = 1
 
 	let s:completion_channel = v:null
 
     let s:first_channel_fault = v:true
+
+    let s:socket_path = '/tmp/completion-server-' . getpid() . '.sock'
 
     let tags_file = '/home/anon/stow/vim/.vim/pack/hitags/start/hitags/cache/vim.tags'
     let log_file  = expand('<sfile>:p:h:h') . '/debug/server.log'
@@ -26,8 +28,7 @@ endif
 " --- Client protocol
 function! s:open_channel()
 	if type(s:completion_channel) != v:t_channel || ch_status(s:completion_channel) !=# 'open'
-        let sockpath = 'unix:/tmp/completion-server-' . getpid() . '.sock'
-        let s:completion_channel = ch_open(sockpath, {"mode": "nl"})
+        let s:completion_channel = ch_open('unix:' . s:socket_path, {"mode": "nl"})
         if ch_status(s:completion_channel) !=# 'open'
             if s:first_channel_fault
                 throw "Failed to open completion server socket."
@@ -67,5 +68,39 @@ function! CompletionPoll()
 	endif
 endfunction
 
+function! VimCompleteSwpStatus()
+    if !filereadable(s:socket_path)
+        echohl WarningMsg
+        echo "Vim-complete SWP daemon is not running: socket not found"
+        echohl None
+        return 0
+    endif
+
+    try
+        if s:open_channel()
+            throw "socket could not be opened"
+        endif
+
+        call ch_sendraw(s:completion_channel, "* \n")
+        let response = ch_readraw(s:completion_channel, {'timeout': 500})
+
+        if response =~ '^> '
+            echo "Vim-complete SWP daemon is running and reachable"
+            return 1
+        endif
+
+        echohl WarningMsg
+        echo "Vim-complete SWP daemon is reachable but did not return a valid response"
+        echohl None
+        return 0
+    catch
+        echohl ErrorMsg
+        echo "Vim-complete SWP daemon is not reachable: " . v:exception
+        echohl None
+        return 0
+    endtry
+endfunction
+
+command! VimCompleteSwpStatus call VimCompleteSwpStatus()
 
 autocmd BufWritePost * call CompletionPush()

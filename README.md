@@ -53,3 +53,8 @@ call asyncomplete#register_source(asyncomplete#sources#vim_complete_swp#get_sour
     \ 'completor': function('asyncomplete#sources#vim_complete_swp#completor'),
     \ }))
 ```
+
+Check plugin health:
+```vim
+:VimCompleteSwpStatus
+```
