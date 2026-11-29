@@ -54,7 +54,15 @@ call asyncomplete#register_source(asyncomplete#sources#vim_complete_swp#get_sour
     \ }))
 ```
 
+## Troubleshooting
+
 Check plugin health:
 ```vim
 :VimCompleteSwpStatus
+```
+
+The following command produces no output and does not return ideally;
+otherwise may reveal broken dependencies:
+```bash
+bash -c 'bin/swp-completion-server.tcl $BASHPID /dev/null'
 ```
