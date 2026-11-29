@@ -46,6 +46,6 @@ therefor all configurations should map to a valid response.
 When I say "editors", what I really mean is Vim,
 and again, it is used for completions.
 
-The worker is implemented as a Python server monitoring an UNIX socket handed to it on start-up.
+The worker is implemented as a Tcl server monitoring an UNIX socket handed to it on start-up.
 It is also aware of a `ctags` database, Bump loads it.
 A Conf sends the current text before the cursor, ie. the completion prefix.
