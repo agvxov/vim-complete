@@ -34,8 +34,8 @@ function! s:open_channel()
         let s:completion_channel = ch_open('unix:' . s:socket_path, {"mode": "nl"})
         if ch_status(s:completion_channel) !=# 'open'
             if s:first_channel_fault
-                throw "Failed to open completion server socket."
                 let s:first_channel_fault = v:false
+                throw "Failed to open completion server socket."
             else
                 echoerr "Failed to open completion server socket."
                 return 1
