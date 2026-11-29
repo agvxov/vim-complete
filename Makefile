@@ -7,7 +7,7 @@ BUNDLE   := ${PACK}.tar
 
 bundle: clean
 	mkdir -p ${PACK.d}/debug
-	cp -r autoload bin ${PACK.d}/
+	cp -r autoload plugin bin ${PACK.d}/
 	tar -C ${OBJECT.d} -c .vim/ -f ${BUNDLE}
 
 install: bundle

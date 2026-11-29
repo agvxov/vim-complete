@@ -1,30 +1,32 @@
 " --- Init:
-if !exists('g:vim_complete_swp_started')
-    let g:vim_complete_swp_started = 1
+let s:plugin_root         = expand('<sfile>:p:h:h')
+let s:socket_path         = '/tmp/completion-server-' . getpid() . '.sock'
+let s:completion_channel  = get(s:, 'completion_channel', v:null)
+let s:first_channel_fault = get(s:, 'first_channel_fault', v:true)
+let s:server_job          = get(s:, 'server_job', v:null)
 
-	let s:completion_channel = v:null
+function! swp_completion#init()
+    if type(s:server_job) == v:t_job && job_status(s:server_job) ==# 'run'
+        return
+    endif
 
-    let s:first_channel_fault = v:true
-
-    let s:socket_path = '/tmp/completion-server-' . getpid() . '.sock'
-
-    let tags_file = '/home/anon/stow/vim/.vim/pack/hitags/start/hitags/cache/vim.tags'
-    let log_file  = expand('<sfile>:p:h:h') . '/debug/server.log'
-    let srv_exe   = expand('<sfile>:p:h:h') . '/bin/swp-completion-server.tcl'
-    let cmd = [
-        \ srv_exe,
+    let l:tags_file = '/home/anon/stow/vim/.vim/pack/hitags/start/hitags/cache/vim.tags'
+    let l:log_file  = s:plugin_root . '/debug/server.log'
+    let l:srv_exe   = s:plugin_root . '/bin/swp-completion-server.tcl'
+    let l:cmd = [
+        \ l:srv_exe,
         \ string(getpid()),
-        \ tags_file
+        \ l:tags_file
         \ ]
 
-    call job_start(cmd, {
+    let s:server_job = job_start(l:cmd, {
         \ 'out_io':     'file',
-        \ 'out_name':   log_file,
+        \ 'out_name':   l:log_file,
         \ 'err_io':     'file',
-        \ 'err_name':   log_file,
+        \ 'err_name':   l:log_file,
         \ 'stoponexit': '',
         \ })
-endif
+endfunction
 
 " --- Client protocol
 function! s:open_channel()
@@ -43,19 +45,19 @@ function! s:open_channel()
 	return 0
 endfunction
 
-function! CompletionPush()
+function! swp_completion#push()
     if s:open_channel() | return | endif
 
     call ch_sendraw(s:completion_channel, "< \n")
 endfunction
 
-function! CompletionConfig(filter)
+function! swp_completion#config(filter)
     if s:open_channel() | return | endif
 
     call ch_sendraw(s:completion_channel, '? ' . a:filter . "\n")
 endfunction
 
-function! CompletionPoll()
+function! swp_completion#poll()
     if s:open_channel() | return | endif
 
 	call ch_sendraw(s:completion_channel, "= \n")
@@ -69,7 +71,7 @@ function! CompletionPoll()
 	endif
 endfunction
 
-function! VimCompleteSwpStatus()
+function! swp_completion#status()
     if getftype(s:socket_path) !=# 'socket'
         echohl WarningMsg
         echo "Vim-complete SWP daemon is not running: socket not found"
@@ -101,7 +103,3 @@ function! VimCompleteSwpStatus()
         return 0
     endtry
 endfunction
-
-command! VimCompleteSwpStatus call VimCompleteSwpStatus()
-
-autocmd BufWritePost * call CompletionPush()

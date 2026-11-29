@@ -1,5 +1,3 @@
-execute 'source ' . expand('<sfile>:p:h:h:h:h') . '/autoload/swp-completion.vim'
-
 function! asyncomplete#sources#vim_complete_swp#get_source_options(opts)
     return extend({
         \ 'events': ['BufWinEnter'],
@@ -34,9 +32,9 @@ function! asyncomplete#sources#vim_complete_swp#completor(opt, ctx) abort
     " As of now, only the keyword under the cursor is passed to the completion server,
     "  because the implementation cant handle more anyways.
     " When scoping is introduced {foo.bar}, this line will have to change.
-    call CompletionConfig(l:kw)
+    call swp_completion#config(l:kw)
 
-    let [l:status, l:words] = CompletionPoll()
+    let [l:status, l:words] = swp_completion#poll()
 
     if l:status == 1 && empty(l:words)
         \ "call asyncomplete#log('vim_complete_swp', 'matches not ready yet')
