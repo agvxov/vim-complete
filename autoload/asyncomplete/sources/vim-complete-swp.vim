@@ -1,6 +1,6 @@
 execute 'source ' . expand('<sfile>:p:h:h:h:h') . '/autoload/swp-completion.vim'
 
-function! asyncomplete#sources#anon#get_source_options(opts)
+function! asyncomplete#sources#vim_complete_swp#get_source_options(opts)
     return extend({
         \ 'events': ['BufWinEnter'],
         \ 'on_event': function('s:on_event'),
@@ -15,7 +15,7 @@ function! s:on_event(opt, ctx, event) abort
 endfunction
 
 let s:timer_id = -1
-function! asyncomplete#sources#anon#completor(opt, ctx) abort
+function! asyncomplete#sources#vim_complete_swp#completor(opt, ctx) abort
     " expired timers and invalid IDs have no info,
     "  however there is a race condition within timer_info(),
     "  where it will gladly return 'remaining' == 0 / -few
@@ -39,7 +39,7 @@ function! asyncomplete#sources#anon#completor(opt, ctx) abort
     let [l:status, l:words] = CompletionPoll()
 
     if l:status == 1 && empty(l:words)
-        "call asyncomplete#log('anon', 'matches not ready yet')
+        \ "call asyncomplete#log('vim_complete_swp', 'matches not ready yet')
 
         " This from the documentation:
         " > If you are returning incomplete results and would like to trigger completion
@@ -49,14 +49,14 @@ function! asyncomplete#sources#anon#completor(opt, ctx) abort
         " It seems to have been partially implemented.
         " `asyncomplete-lsp.vim` seems to use it anyways, I do wonder if they have noticed.
         let s:timer_id = timer_start(100, {
-        \     timer-> asyncomplete#sources#anon#completor(a:opt, asyncomplete#context())}
+        \     timer-> asyncomplete#sources#vim_complete_swp#completor(a:opt, asyncomplete#context())}
         \ )
         return
     endif
 
-    let l:matches = map(l:words, {_,v -> {'word':v, 'dup':1, 'icase':1, 'menu':'[anon]'}})
+    let l:matches = map(l:words, {_,v -> {'word':v, 'dup':1, 'icase':1, 'menu':'[vim_complete_swp]'}})
 
-    "call asyncomplete#log('anon', 'matches: ', l:matches)
+    "call asyncomplete#log('vim_complete_swp', 'matches: ', l:matches)
 
     call asyncomplete#complete(
         \ a:opt['name'],

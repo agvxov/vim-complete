@@ -43,3 +43,13 @@ Requirements:
 * Tcl
 * Tcl-thread
 * Tcl-unix-sockets
+
+Vim Asyncomplete sources must be enabled explicitly, use this:
+```vim
+" Register the source
+call asyncomplete#register_source(asyncomplete#sources#vim_complete_swp#get_source_options({
+    \ 'name': 'vim-complete-swp',
+    \ 'allowlist': ['*'],
+    \ 'completor': function('asyncomplete#sources#vim_complete_swp#completor'),
+    \ }))
+```
