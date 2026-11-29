@@ -164,7 +164,11 @@ proc process_input {sock} {
 }
 
 proc check_parent {pid} {
-    if {![file exists "/proc/$pid"]} { exit 0 }
+    global socket_path
+    if {![file exists "/proc/$pid"]} {
+        file delete -force $socket_path
+        exit 0
+    }
     after 1000 [list check_parent $pid]
 }
 

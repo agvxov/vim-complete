@@ -18,10 +18,11 @@ if !exists('g:vim_complete_swp_started')
         \ ]
 
     call job_start(cmd, {
-        \ 'out_io':  'file',
-        \ 'out_name': log_file,
-        \ 'err_io':  'file',
-        \ 'err_name': log_file,
+        \ 'out_io':     'file',
+        \ 'out_name':   log_file,
+        \ 'err_io':     'file',
+        \ 'err_name':   log_file,
+        \ 'stoponexit': '',
         \ })
 endif
 
