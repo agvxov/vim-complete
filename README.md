@@ -28,9 +28,18 @@ making the life-cycle of client plugins a nightmare.
 > [!CAUTION]
 > Unsurprisingly protocol spec comes out at roughly 50'000 words!
 
+## My solution
+
+Vim-complete uses a much simpler protocol, "[SWP](documentation/swp.md)".
+
+The SWP worker that vim-complete uses focuses on nothing but symbol completion
+and uses ctags in the background.
+
 ## Installation
 
 Requirements:
+* [asyncomplete.vim](https://github.com/prabirshrestha/asyncomplete.vim)
+* ctags (tested with Universal Ctags)
 * Tcl
 * Tcl-thread
 * Tcl-unix-sockets
