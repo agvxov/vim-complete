@@ -69,7 +69,7 @@ function! CompletionPoll()
 endfunction
 
 function! VimCompleteSwpStatus()
-    if !filereadable(s:socket_path)
+    if getftype(s:socket_path) !=# 'socket'
         echohl WarningMsg
         echo "Vim-complete SWP daemon is not running: socket not found"
         echohl None
